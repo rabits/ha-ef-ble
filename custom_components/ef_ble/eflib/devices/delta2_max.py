@@ -3,7 +3,7 @@ from ..entity.base import dynamic
 from ..model import Mr350MpptHeart, Mr350PdHeartbeatDelta2Max
 from ..packet import Packet
 from ..props import computed_field, dataclass_attr_mapper, raw_field
-from ._delta2_base import Delta2Base, pb_inv
+from ._delta2_base import Delta2Base, pb_bms, pb_inv
 
 pb_pd = dataclass_attr_mapper(Mr350PdHeartbeatDelta2Max)
 pb_mppt = dataclass_attr_mapper(Mr350MpptHeart)
@@ -25,6 +25,11 @@ class Device(Delta2Base):
 
     xt60_1_input_power = raw_field(pb_pd.pv1_charge_watts)
     xt60_2_input_power = raw_field(pb_pd.pv2_charge_watts)
+
+    battery_temperature = raw_field(pb_bms.temp)
+    inverter_temperature = raw_field(pb_inv.out_temp)
+    inverter_dc_temperature = raw_field(pb_inv.dc_in_temp)
+    mppt_temperature = raw_field(pb_mppt.mppt_temp)
 
     @computed_field
     def ac_charging_power_max(self) -> int:

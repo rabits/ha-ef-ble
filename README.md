@@ -727,6 +727,10 @@ Click on any device below to see available sensors, switches, and controls:
 | BMS Warning State ¹ (disabled)      |                                  |                     |
 | AC Input Frequency ¹ (disabled)     |                                  |                     |
 | AC Standby Time ¹ (disabled)        |                                  |                     |
+| Battery Temperature ²               |                                  |                     |
+| Inverter Temperature ²              |                                  |                     |
+| Inverter DC Temperature ² (disabled)|                                  |                     |
+| MPPT Temperature ² (disabled)       |                                  |                     |
 
 <sup>¹ Only available on Delta 2 and Delta 3 1500</sup><br>
 <sup>² Only available on Delta 2 Max</sup><br>

@@ -430,6 +430,9 @@
       }
     },
     "sensor": {
+      "last_data_received": {
+        "name": "最后接收数据时间"
+      },
       "collecting_data": {
         "name": "正在收集诊断数据"
       },

@@ -4,6 +4,7 @@ import time
 from collections import defaultdict
 from collections.abc import Callable, Coroutine, Mapping
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from functools import cached_property
 from typing import Any, ClassVar, overload
 
@@ -115,6 +116,7 @@ class DeviceBase(abc.ABC):
         self._props_to_update = set()
         self._wait_until_throttle = 0
         self._packet_version = 0x03
+        self._last_data_received: datetime | None = None
 
         self._reconnect_disabled = False
         self._advanced_options: dict[str, Any] = {}
@@ -125,6 +127,7 @@ class DeviceBase(abc.ABC):
 
         if UpdatableProps.is_props(self) and self.fields_with_missing_default():
             self.on_connection_state_change(self._schedule_missing_field_defaults)
+        self.on_data_received(self._record_data_received)
 
     @property
     def device(self):
@@ -153,6 +156,20 @@ class DeviceBase(abc.ABC):
     @property
     def is_connected(self) -> bool:
         return self._conn is not None and self._conn.is_connected
+
+    @property
+    def last_data_received(self) -> datetime | None:
+        """
+        Time of the last BLE notification from the device, whether it decoded or not
+
+        Kept across disconnects, so it still shows when the link last carried anything
+        after the connection is gone.
+        """
+        return self._last_data_received
+
+    def _record_data_received(self, data: bytes, state: ConnectionState) -> None:
+        # Runs before the notification is queued, so it must stay unable to raise
+        self._last_data_received = datetime.now(UTC)
 
     def update_ble_device(self, ble_dev: BLEDevice):
         self._ble_dev = ble_dev

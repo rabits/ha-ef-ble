@@ -731,6 +731,14 @@ Click on any device below to see available sensors, switches, and controls:
 | Inverter Temperature ²              |                                  |                     |
 | Inverter DC Temperature ² (disabled)|                                  |                     |
 | MPPT Temperature ² (disabled)       |                                  |                     |
+| MPPT (2) Temperature ² (disabled)   |                                  |                     |
+| Min Cell Temperature ² (disabled)   |                                  |                     |
+| BMS MOSFET Max Temperature ² (disabled) |                              |                     |
+| BMS MOSFET Min Temperature ² (disabled) |                              |                     |
+| USB C Temperature ² (disabled)      |                                  |                     |
+| USB C (2) Temperature ² (disabled)  |                                  |                     |
+| DC 12V Output Temperature ² (disabled) |                               |                     |
+| Fan Running ² (disabled)            |                                  |                     |
 
 <sup>¹ Only available on Delta 2 and Delta 3 1500</sup><br>
 <sup>² Only available on Delta 2 Max</sup><br>

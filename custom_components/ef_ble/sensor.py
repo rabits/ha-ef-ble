@@ -937,6 +937,14 @@ _SENSORS: Final[dict[str, SensorEntityDescription]] = {
     "ac_standby_time": duration(
         enabled=False, entity_category=EntityCategory.DIAGNOSTIC
     ),
+    # Delta 2 Max
+    "mppt_2_temperature": port_temperature("MPPT (2)"),
+    "min_cell_temperature": port_temperature("Min Cell"),
+    "bms_mos_max_temperature": port_temperature("BMS MOSFET Max"),
+    "bms_mos_min_temperature": port_temperature("BMS MOSFET Min"),
+    "usbc_temperature": port_temperature("USB C"),
+    "usbc2_temperature": port_temperature("USB C (2)"),
+    "dc12v_output_temperature": port_temperature("DC 12V Output"),
     # Wave 2
     "outlet_temperature": wave_temperature(),
     "power_battery": power(precision=0),

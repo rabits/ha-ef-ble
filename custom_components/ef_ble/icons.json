@@ -44,6 +44,9 @@
       }
     },
     "sensor": {
+      "last_data_received": {
+        "default": "mdi:bluetooth-transfer"
+      },
       "input_power": {
         "default": "mdi:home-lightning-bolt-outline"
       },

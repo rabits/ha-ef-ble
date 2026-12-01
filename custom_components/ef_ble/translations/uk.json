@@ -430,6 +430,9 @@
       }
     },
     "sensor": {
+      "last_data_received": {
+        "name": "Останнє отримання даних"
+      },
       "collecting_data": {
         "name": "Збір діагностичних даних"
       },

@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
+from datetime import datetime
 from enum import Enum, EnumType
 from typing import Any, Final, TypedDict, Unpack
 
@@ -1043,6 +1044,8 @@ async def async_setup_entry(
     if new_sensors:
         async_add_entities(new_sensors)
 
+    async_add_entities([EcoflowLastDataReceivedSensor(device)])
+
     if battery_entities := _get_extra_battery_entities(
         hass=hass,
         device=device,
@@ -1211,3 +1214,32 @@ class EcoflowBatteryAddonSensor(EcoflowBatteryAddonEntity, SensorEntity):
             for field_name in self._attribute_fields
             if hasattr(self._device, field_name)
         }
+
+
+class EcoflowLastDataReceivedSensor(EcoflowEntity, SensorEntity):
+    """
+    Time the device last sent anything over BLE
+
+    Stays available while the link is down and is refreshed by Home Assistant's
+    polling, not per notification, so it costs at most one state write per scan
+    interval. A value that stops moving while the device still shows as connected
+    means notifications stopped arriving.
+    """
+
+    _attr_translation_key = "last_data_received"
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_entity_registry_enabled_default = False
+    _attr_should_poll = True
+
+    def __init__(self, device: DeviceBase) -> None:
+        super().__init__(device)
+        self._attr_unique_id = f"ef_{device.serial_number}_last_data_received"
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    @property
+    def native_value(self) -> datetime | None:
+        return self._device.last_data_received

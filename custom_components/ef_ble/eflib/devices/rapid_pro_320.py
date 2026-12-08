@@ -27,8 +27,11 @@ class Device(DeviceBase, ProtobufProps):
 
     SN_PREFIX = (b"P521",)
     NAME_PREFIX = "EF-DC-320-"
-    AUTH_USER_ID = "homeassistant"
-    AUTH_TOKEN_LOWERCASE = True
+    # One-machine-one-secret firmware (e.g. 2.0.0.x) expects MD5(accountUserId + SN)
+    # in UPPERCASE; older firmware accepted "homeassistant" + lowercase (#529).
+    # Don't hardcode the user id -> the config flow asks for the EcoFlow account
+    # user id. Connection defaults to uppercase and retries the other case on
+    # WrongKey, so both generations authenticate automatically.
 
     battery_level = pb_field(pb.cms_batt_soc)
     state_of_health = pb_field(pb.cms_batt_soh)

@@ -878,26 +878,21 @@ class Connection:
             packets[0].payload,
         )
 
-    @_auth_stage(ConnectionState.AUTHENTICATING)
-    async def _auto_authentication(self):
-        self._logger.info(
-            "autoAuthentication: Sending secretKey consists of user id and device "
-            "serial number",
-        )
-
+    def _build_auth_payload(self, lowercase: bool) -> bytes:
         # Building payload for auth
         md5_data = hashlib.md5((self._user_id + self._dev_sn).encode("ASCII")).digest()
-        # Most devices require uppercase hexadecimal, while P521 accepts lowercase.
-        hex_format = "02x" if self._auth_token_lowercase else "02X"
-        payload = ("".join(format(c, hex_format) for c in md5_data)).encode("ASCII")
+        # Most devices require uppercase hexadecimal; some firmware wants lowercase.
+        hex_format = "02x" if lowercase else "02X"
+        return ("".join(format(c, hex_format) for c in md5_data)).encode("ASCII")
 
+    async def _send_auth_token(self, lowercase: bool) -> None:
         # Forming packet - use detected protocol version (V2 or V3)
         packet = Packet(
             0x21,
             self._auth_header_dst,
             0x35,
             0x86,
-            payload,
+            self._build_auth_payload(lowercase),
             0x01,
             0x01,
             self._packet_version,
@@ -906,9 +901,32 @@ class Connection:
         # The auth reply (and everything after) arrives through `_on_notification`
         await self.send_packet(packet)
 
+    @_auth_stage(ConnectionState.AUTHENTICATING)
+    async def _auto_authentication(self):
+        self._logger.info(
+            "autoAuthentication: Sending secretKey consists of user id and device "
+            "serial number",
+        )
+        # Some firmware (RAPID Pro one-machine-one-secret) expects the opposite hex
+        # case of the MD5 token; `_check_auth` retries once on WrongKey.
+        self._auth_case_retried = False
+        await self._send_auth_token(self._auth_token_lowercase)
+
     async def _check_auth(self, packet: Packet):
         exc = AuthErrors.from_payload(packet.payload)
         if not exc:
+            return
+        # WrongKey (0x06) can mean the firmware wants the opposite hex case of the
+        # MD5 token (seen on RAPID Pro one-machine-one-secret firmware). Retry once
+        # with the other case before giving up.
+        if packet.payload[:1] == b"\x06" and not getattr(
+            self, "_auth_case_retried", True
+        ):
+            self._auth_case_retried = True
+            self._logger.info(
+                "Auth rejected with WrongKey; retrying with opposite token hex case"
+            )
+            await self._send_auth_token(not self._auth_token_lowercase)
             return
         exc = exc(f"Authentication failed with response: {packet.payload.hex()}")
 

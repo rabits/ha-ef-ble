@@ -3,7 +3,7 @@ from ..entity.base import dynamic
 from ..model import Mr350MpptHeart, Mr350PdHeartbeatDelta2Max
 from ..packet import Packet
 from ..props import computed_field, dataclass_attr_mapper, raw_field
-from ._delta2_base import Delta2Base, pb_inv
+from ._delta2_base import Delta2Base, pb_bms, pb_inv
 
 pb_pd = dataclass_attr_mapper(Mr350PdHeartbeatDelta2Max)
 pb_mppt = dataclass_attr_mapper(Mr350MpptHeart)
@@ -25,6 +25,19 @@ class Device(Delta2Base):
 
     xt60_1_input_power = raw_field(pb_pd.pv1_charge_watts)
     xt60_2_input_power = raw_field(pb_pd.pv2_charge_watts)
+
+    battery_temperature = raw_field(pb_bms.temp)
+    inverter_temperature = raw_field(pb_inv.out_temp)
+    inverter_dc_temperature = raw_field(pb_inv.dc_in_temp)
+    mppt_temperature = raw_field(pb_mppt.mppt_temp)
+    mppt_2_temperature = raw_field(pb_mppt.pv2_mppt_temp)
+    min_cell_temperature = raw_field(pb_bms.min_cell_temp)
+    bms_mos_max_temperature = raw_field(pb_bms.max_mos_temp)
+    bms_mos_min_temperature = raw_field(pb_bms.min_mos_temp)
+    usbc_temperature = raw_field(pb_pd.typec1_temp)
+    usbc2_temperature = raw_field(pb_pd.typec2_temp)
+    dc12v_output_temperature = raw_field(pb_mppt.car_temp)
+    fan_running = raw_field(pb_inv.fan_state, lambda x: x != 0)
 
     @computed_field
     def ac_charging_power_max(self) -> int:

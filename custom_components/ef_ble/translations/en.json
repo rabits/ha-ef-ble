@@ -436,6 +436,9 @@
       }
     },
     "sensor": {
+      "last_data_received": {
+        "name": "Last data received"
+      },
       "collecting_data": {
         "name": "Collecting diagnostics data"
       },

@@ -7,6 +7,32 @@ from .encryption import EncryptionStrategy
 from .packet import Packet
 
 
+def _trim_to_declared_frame(data: bytes) -> bytes:
+    """
+    Cut a decrypted V2/V3 payload back to the frame its header declares
+
+    Type-7 firmware can encrypt bytes past the end of the frame it sends, so the
+    decrypted payload ends in a tail that is not part of the frame, and the CRC16
+    check in `Packet.from_bytes` runs over that tail and rejects an intact frame. The
+    CRC8-protected header carries the payload length, so the frame end is known.
+    Anything whose header does not check out, or that is shorter than it declares,
+    is returned unchanged for the packet parser to judge.
+    """
+    if len(data) < 5 or not data.startswith(Packet.PREFIX) or crc8(data[:4]) != data[4]:
+        return data
+
+    payload_length = struct.unpack("<H", data[2:4])[0]
+    match data[1]:
+        case 0x02:
+            frame_length = 16 + payload_length + 2
+        case 0x03:
+            frame_length = 18 + payload_length + 2
+        case _:
+            return data
+
+    return data[:frame_length] if frame_length <= len(data) else data
+
+
 class FrameAssembler(ABC):
     """Strategy for wire-level frame encoding and decoding"""
 
@@ -102,7 +128,7 @@ class EncPacketAssembler(FrameAssembler):
                 continue
 
             decrypted = await self._encryption.decrypt(payload_data)
-            payloads.append(decrypted)
+            payloads.append(_trim_to_declared_frame(decrypted))
 
         self._buffer = data
         return payloads

@@ -1325,6 +1325,9 @@
       },
       "ac_always_on": {
         "name": "AC Always On"
+      },
+      "output_port_memory": {
+        "name": "Output Port Memory"
       }
     }
   },

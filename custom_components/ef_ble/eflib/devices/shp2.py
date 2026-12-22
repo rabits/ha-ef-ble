@@ -176,6 +176,7 @@ class Device(DeviceBase, ProtobufProps):
     ch_5p8_type = _channel_group(_channel_pb.energy_5p8_type)
 
     in_use_power = pb_field(pb_time.watt_info.all_hall_watt)
+    remaining_time_discharging = pb_field(pb_time.backup_info.backup_discharge_time)
     grid_power = pb_field(
         pb_time.watt_info.grid_watt,
         TransformIfMissing(lambda v: v if v is not None else 0.0),

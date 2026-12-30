@@ -14,8 +14,8 @@ from homeassistant.components.bluetooth import (
     BluetoothServiceInfoBleak,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_ADDRESS, Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.const import CONF_ADDRESS, EVENT_HOMEASSISTANT_STOP, Platform
+from homeassistant.core import Event, HomeAssistant
 from homeassistant.exceptions import (
     ConfigEntryError,
     ConfigEntryNotReady,
@@ -217,14 +217,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: DeviceConfigEntry) -> bo
 
     _LOGGER.debug("Setup done")
     entry.async_on_unload(entry.add_update_listener(_update_listener))
-
-    def _on_disconnect(exc: Exception | type[Exception] | None):
-        async def _disconnect_and_reload():
-            hass.config_entries.async_schedule_reload(entry.entry_id)
-
-        hass.async_create_task(_disconnect_and_reload())
-
-    entry.async_on_unload(device.on_disconnect(_on_disconnect))
+    _register_disconnect_callbacks(hass, entry, device)
 
     return True
 
@@ -297,6 +290,32 @@ async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) ->
             hass.config_entries.async_update_entry(config_entry, minor_version=3)
 
     return True
+
+
+def _register_disconnect_callbacks(
+    hass: HomeAssistant, entry: DeviceConfigEntry, device: eflib.DeviceBase
+) -> None:
+    def _on_disconnect(exc: Exception | type[Exception] | None):
+        if hass.is_stopping:
+            return
+
+        async def _disconnect_and_reload():
+            hass.config_entries.async_schedule_reload(entry.entry_id)
+
+        hass.async_create_task(_disconnect_and_reload())
+
+    async def _async_shutdown(_event: Event) -> None:
+        if not device.is_connected:
+            return
+        try:
+            await device.disconnect()
+        except Exception:
+            _LOGGER.exception("Error disconnecting device during shutdown, continuing")
+
+    entry.async_on_unload(device.on_disconnect(_on_disconnect))
+    entry.async_on_unload(
+        hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, _async_shutdown)
+    )
 
 
 def _register_reappear_callback(

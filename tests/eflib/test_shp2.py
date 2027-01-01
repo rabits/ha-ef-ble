@@ -195,6 +195,7 @@ async def test_shp2_exact_values_from_known_packets(device, packet_sequence):
     expected = {
         Device.battery_level: 46,
         Device.in_use_power: 677.0,
+        Device.remaining_time_discharging: 1086,
         Device.storm_mode: False,
         Device.error_count: 0,
         Device.error_happened: False,

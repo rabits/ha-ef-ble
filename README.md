@@ -328,7 +328,7 @@ Click on any device below to see available sensors, switches, and controls:
 | Charge Time Remaining (disabled)     |                                 |                            |
 | Discharge Time Remaining (disabled)  |                                 |                            |
 
-<sup>⁺ Only available on Plus variant</sup><br>
+<sup>⁺ Only available on Plus and Air variants</sup><br>
 <sup>¹ Not available on Classic</sup><br>
 <sup>² Not available on Air</sup><br>
 <sup>³ Only available on Max Plus</sup><br>

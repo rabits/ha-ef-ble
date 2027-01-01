@@ -85,7 +85,18 @@ class Delta3Base(DeviceBase, ProtobufProps):
     usba_output_power = pb_field(pb.pow_get_qcusb1, out_power)
     usba2_output_power = pb_field(pb.pow_get_qcusb2, out_power)
 
-    plugged_in_ac = pb_field(pb.plug_in_info_ac_charger_flag)
+    _ac_in_flag = pb_field(pb.plug_in_info_ac_in_flag)
+    _ac_charger_flag = pb_field(pb.plug_in_info_ac_charger_flag)
+    _ac_in_flow = pb_field(pb.flow_info_ac_in, flow_is_on)
+
+    @computed_field
+    def plugged_in_ac(self) -> bool | None:
+        if self._ac_in_flag is not None:
+            return bool(self._ac_in_flag)
+        if self._ac_charger_flag is not None:
+            return bool(self._ac_charger_flag)
+        return self._ac_in_flow
+
     battery_input_power = pb_field(pb.pow_get_bms, lambda value: max(0, value))
     battery_output_power = pb_field(pb.pow_get_bms, lambda value: -min(0, value))
 

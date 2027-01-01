@@ -15,6 +15,19 @@ class LedMode(IntFieldValue):
     SOS = 3
 
 
+class ScreenTimeout(IntFieldValue):
+    """Seconds until the screen turns off"""
+
+    UNKNOWN = -1
+
+    NEVER = 0
+    SEC_10 = 10
+    SEC_30 = 30
+    MIN_1 = 60
+    MIN_5 = 300
+    MIN_30 = 1800
+
+
 class Device(river3.Device):
     """River 3 Plus"""
 
@@ -28,10 +41,24 @@ class Device(river3.Device):
     battery_1_sn = pb_field(pb.plug_in_info_dcp_sn)
 
     led_mode = pb_field(river3.pb.led_mode, LedMode.from_value)
+    output_port_memory = pb_field(pb.output_power_off_memory)
+    screen_timeout = pb_field(pb.screen_off_time, ScreenTimeout.from_value)
 
     @controls.select(led_mode, options=LedMode)
     async def set_led_mode(self, state: LedMode):
         await self._send_config_packet(pr705_pb2.ConfigWrite(cfg_led_mode=state.value))
+
+    @controls.switch(output_port_memory)
+    async def enable_output_port_memory(self, enabled: bool):
+        await self._send_config_packet(
+            pr705_pb2.ConfigWrite(cfg_output_power_off_memory=enabled)
+        )
+
+    @controls.select(screen_timeout, options=ScreenTimeout)
+    async def set_screen_timeout(self, state: ScreenTimeout):
+        await self._send_config_packet(
+            pr705_pb2.ConfigWrite(cfg_screen_off_time=state.value)
+        )
 
     @property
     def device(self):

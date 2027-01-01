@@ -387,6 +387,9 @@
       },
       "ac_always_on": {
         "default": "mdi:power-plug-battery"
+      },
+      "output_port_memory": {
+        "default": "mdi:restore"
       }
     },
     "select": {
